@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newer, pickRelease } from '../src/lib/release';
-import { download } from '../src/lib/dfu';
+import { checkImage, download } from '../src/lib/dfu';
 
 describe('release', () => {
   it('compares versions numerically', () => {
@@ -40,6 +40,30 @@ function fakeDapboot() {
   };
   return { device: device as unknown as USBDevice, blocks };
 }
+
+// First words of a release: initial stack pointer, then reset handler.
+function image(length: number, sp: number, reset: number): Uint8Array {
+  const b = new Uint8Array(length);
+  new DataView(b.buffer).setUint32(0, sp, true);
+  new DataView(b.buffer).setUint32(4, reset, true);
+  return b;
+}
+
+describe('checkImage', () => {
+  it('accepts the firmware alone (neury-fw-0.9.1.bin)', () => {
+    expect(checkImage(image(41_684, 0x20005000, 0x0800b28d))).toBe(true);
+  });
+
+  it('refuses bootloader + firmware (neury-fw-0.9.1-full.bin): dapboot would reset into itself forever', () => {
+    expect(checkImage(image(49_936, 0x20005000, 0x080014e1))).toBe(false);
+  });
+
+  it('refuses images that are not firmware or do not fit', () => {
+    expect(checkImage(new Uint8Array(4))).toBe(false);
+    expect(checkImage(image(41_684, 0xffffffff, 0xffffffff))).toBe(false);
+    expect(checkImage(image(56 * 1024 + 1, 0x20005000, 0x08002101))).toBe(false);
+  });
+});
 
 describe('dfu', () => {
   it('downloads in 1024-byte blocks and treats the manifest reset as success', async () => {

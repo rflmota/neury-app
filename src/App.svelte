@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Logger, grantedPorts, requestPort } from './lib/logger';
-  import { download, grantedBootloader, requestBootloader } from './lib/dfu';
+  import { checkImage, download, grantedBootloader, requestBootloader } from './lib/dfu';
   import { gate, type Gate } from './lib/gate';
   import { parseStatus, type Status } from './lib/status';
   import { errorMessage } from './lib/errors';
@@ -147,6 +147,10 @@
 
   // In Menu mode, `D` reboots the Logger into dapboot; its port drops right after the OK.
   async function update(image: ArrayBuffer, name: string) {
+    if (!checkImage(new Uint8Array(image))) {
+      message = `${name} is not firmware the App can install. Choose the file without -full in its name.`;
+      return;
+    }
     if (!confirm(`Update the Logger firmware to ${name}? Recorded Pages are kept.`)) return;
     message = '';
     notice = '';

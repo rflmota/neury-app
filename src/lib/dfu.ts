@@ -80,3 +80,17 @@ export async function download(device: USBDevice, image: Uint8Array<ArrayBuffer>
     // dapboot reset into the new firmware.
   }
 }
+
+// dapboot starts the image at APP_BASE if its first word is a RAM stack pointer, then
+// jumps to its reset handler. A bootloader + firmware image passes that check but its
+// reset handler is dapboot's own, so the Logger restarts forever and never shows on USB.
+const APP_BASE = 0x08002000;
+const APP_SIZE = 56 * 1024;
+
+export function checkImage(image: Uint8Array): boolean {
+  if (image.length < 8 || image.length > APP_SIZE) return false;
+  const v = new DataView(image.buffer, image.byteOffset, 8);
+  const sp = v.getUint32(0, true);
+  const reset = v.getUint32(4, true);
+  return (sp & 0x2ffe0000) === 0x20000000 && reset >= APP_BASE && reset < APP_BASE + image.length;
+}
