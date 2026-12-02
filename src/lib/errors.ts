@@ -2,6 +2,7 @@ const messages: Record<string, string> = {
   rec: 'The Logger is Recording.',
   notempty: 'Pages are already recorded. Erase first.',
   nand: "The Logger's memory chip is not supported.",
+  foreign: 'The memory holds data from older firmware. Erase it first.',
   intan: "No amplifier (INTAN) detected. The Logger can't record.",
   full: 'The Logger is Full. Erase it to record again.',
   rtc: 'This Logger has no clock.',

@@ -10,13 +10,19 @@
     started = (await run('x'))?.ok ?? false;
   }
 
+  async function eraseForeign() {
+    if (confirm('Erase the data from older firmware? It is lost for good.')) await run('a');
+  }
+
   async function eraseNew() {
     if (confirm(`Erase all ${status.pages} Pages? Export first if you need this data.`)) await run('a');
   }
 </script>
 
 <section>
-  {#if status.state === 'rec'}
+  {#if status.nand === 'foreign'}
+    <button disabled={busy} onclick={eraseForeign}>Erase</button>
+  {:else if status.state === 'rec'}
     {#if started}<p class="ok">Recording. Unplug the menu cable.</p>{/if}
   {:else if status.state === 'full'}
     <button disabled={busy} onclick={eraseNew}>Erase and start new</button>

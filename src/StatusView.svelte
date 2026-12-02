@@ -13,6 +13,9 @@
 {#if status.nand === 'unknown'}
   <p class="warn">Unsupported memory chip ({status.nandId}). This Logger can't record or export.</p>
 {/if}
+{#if status.nand === 'foreign'}
+  <p class="warn">The memory holds data from older firmware, which this App can't read. Erase it to record.</p>
+{/if}
 
 <dl>
   <dt>State</dt>
