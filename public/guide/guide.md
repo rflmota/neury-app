@@ -40,7 +40,7 @@ Unplug the menu cable. The Logger keeps recording on its battery, at 200 samples
 
 ## 7. Full
 
-When its memory is Full, the Logger stops recording. Left on its own, it blinks yellow at 10, 20 and 30 seconds, then sleeps. To export, power it up with the menu cable plugged in: it starts in Menu mode, and you connect as before.
+When its memory is Full, the Logger stops recording. Left on its own, it blinks yellow at once, then 10 and 20 seconds later, then sleeps. To export, power it up with the menu cable plugged in: it starts in Menu mode, and you connect as before.
 
 ![Full](07.png)
 

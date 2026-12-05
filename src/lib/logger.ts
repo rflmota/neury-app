@@ -37,6 +37,9 @@ export class Logger {
 
   static async open(port: SerialPort): Promise<Logger> {
     await port.open({ baudRate: 115200 });
+    // Menu mode answers only once DTR is set, like the original sketch's
+    // `while (!Serial)`. Chrome sets it on open; this makes sure.
+    await port.setSignals({ dataTerminalReady: true });
     return new Logger(port);
   }
 
